@@ -7,7 +7,7 @@ allowed-tools: Bash(node:*)
 
 Run:
 
-!`node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/task.mjs" $ARGUMENTS`
+!`node "${CLAUDE_PLUGIN_ROOT}/bin/antigravity.mjs" task $ARGUMENTS`
 
 Flags:
 - Default execution is `--background`. A job id is returned immediately.

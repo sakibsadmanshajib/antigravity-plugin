@@ -24,7 +24,7 @@ Execution mode:
 
 Invocation:
 
-- Use exactly one `Bash` call to invoke `node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/rescue.mjs" ...` and return that command's stdout as-is.
+- Use exactly one `Bash` call to invoke `node "${CLAUDE_PLUGIN_ROOT}/bin/antigravity.mjs" rescue ...` and return that command's stdout as-is.
 - Strip `--background` and `--wait` from the task text — they are Claude Code execution flags.
 - Everything remaining after stripping flags is the task text — pass it through as the trailing positional.
 - `--model <id>` is accepted but currently logged-and-ignored: agy 1.0.1 does not expose a per-invocation model flag. Forward the flag anyway so the warning surfaces in stderr.

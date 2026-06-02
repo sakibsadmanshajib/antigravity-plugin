@@ -6,7 +6,7 @@ allowed-tools: Bash(node:*)
 
 Run:
 
-!`node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/setup.mjs" $ARGUMENTS`
+!`node "${CLAUDE_PLUGIN_ROOT}/bin/antigravity.mjs" setup $ARGUMENTS`
 
 What this does:
 - Checks that the `agy` CLI is on `PATH`. If it is missing, it prints the install URL (https://antigravity.google/download) and stops.

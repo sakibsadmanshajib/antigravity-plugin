@@ -7,7 +7,7 @@ allowed-tools: Bash(node:*)
 
 Run:
 
-!`node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/review.mjs" $ARGUMENTS`
+!`node "${CLAUDE_PLUGIN_ROOT}/bin/antigravity.mjs" review $ARGUMENTS`
 
 Flags:
 - `--base <ref>` review the diff between HEAD and `<ref>` (e.g. `main`).
