@@ -7,7 +7,7 @@ allowed-tools: Bash(node:*)
 
 Run:
 
-!`node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/result.mjs" $ARGUMENTS`
+!`node "${CLAUDE_PLUGIN_ROOT}/bin/antigravity.mjs" result $ARGUMENTS`
 
 Output rules:
 - Present the full command output to the user.

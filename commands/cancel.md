@@ -7,7 +7,7 @@ allowed-tools: Bash(node:*)
 
 Run:
 
-!`node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/cancel.mjs" $ARGUMENTS`
+!`node "${CLAUDE_PLUGIN_ROOT}/bin/antigravity.mjs" cancel $ARGUMENTS`
 
 Output rules:
 - Present the cancel report exactly as returned.
