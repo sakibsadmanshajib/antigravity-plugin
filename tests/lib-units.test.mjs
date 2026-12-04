@@ -15,6 +15,16 @@ import path from 'node:path';
 const TMPROOT = '/tmp';
 
 import { parseArgs, splitRawArgumentString, parseCommandInput } from '../scripts/lib/args.mjs';
+import {
+  AGY_EFFORTS,
+  AGY_MODELS,
+  AGY_OUTPUT_FORMATS,
+  DEFAULT_AGY_EFFORT,
+  DEFAULT_AGY_MODEL,
+  normalizeOutputFormat,
+  normalizePrintTimeout,
+  resolveModelSelection,
+} from '../scripts/lib/models.mjs';
 import { readJsonFile, isProbablyText, readFileSafe } from '../scripts/lib/fs.mjs';
 import { runCommand, runCommandChecked, formatCommandFailure } from '../scripts/lib/process.mjs';
 import {
@@ -71,6 +81,90 @@ describe('args.parseArgs', () => {
   it('value flag with no following arg gets empty string', () => {
     const out = parseArgs(['--scope'], { valueOptions: ['scope'] });
     assert.equal(out.options.scope, '');
+  });
+
+  it('accumulates repeatable options into an array', () => {
+    const out = parseArgs(
+      ['--add-dir', '/one', '--add-dir', '/two', 'prompt'],
+      { repeatableOptions: ['add-dir'] },
+    );
+    assert.deepEqual(out.options['add-dir'], ['/one', '/two']);
+    assert.deepEqual(out.positionals, ['prompt']);
+  });
+});
+
+describe('models — catalog + option validators', () => {
+  it('defaults to subsidized Gemini 4 medium and includes all agy models', () => {
+    assert.equal(DEFAULT_AGY_MODEL, 'gemini-4-carbon-medium');
+    assert.equal(DEFAULT_AGY_EFFORT, 'medium');
+    assert.equal(AGY_MODELS.length, 20);
+    for (const id of [
+      'gemini-4-neon-low',
+      'gemini-4-neon-medium',
+      'gemini-4-neon-high',
+      'gemini-4-neon-xhigh',
+      'gemini-4-carbon-low',
+      'gemini-4-carbon-medium',
+      'gemini-4-carbon-high',
+      'gemini-4-hydrogen-low',
+      'gemini-4-hydrogen-medium',
+      'gemini-4-hydrogen-high',
+      'gemini-4-hydrogen-xhigh',
+      'gemini-pro-orchestrator',
+      'gemini-pro-orchestrator-neon',
+      'gemini-pro-orchestrator-argon',
+      'claude-opus-5-5-low',
+      'claude-opus-5-5-medium',
+      'claude-opus-5-5-high',
+      'claude-sonnet-5-5-low',
+      'claude-sonnet-5-5-medium',
+      'claude-sonnet-5-5-high',
+    ]) {
+      assert.ok(AGY_MODELS.includes(id), `missing ${id}`);
+    }
+    assert.deepEqual(AGY_EFFORTS, ['low', 'medium', 'high', 'xhigh', 'max']);
+    assert.deepEqual(AGY_OUTPUT_FORMATS, ['text', 'json', 'stream-json']);
+  });
+
+  it('resolveModelSelection defaults to gemini-4-carbon-medium and adapts to effort', () => {
+    assert.deepEqual(resolveModelSelection(), {
+      model: 'gemini-4-carbon-medium',
+      effort: undefined,
+    });
+    assert.deepEqual(resolveModelSelection({ effort: 'high' }), {
+      model: 'gemini-4-carbon-high',
+      effort: 'high',
+    });
+    assert.deepEqual(resolveModelSelection({ effort: 'xhigh' }), {
+      model: 'gemini-4-neon-xhigh',
+      effort: 'xhigh',
+    });
+    assert.deepEqual(resolveModelSelection({ model: 'gemini-4-neon-high', effort: 'high' }), {
+      model: 'gemini-4-neon-high',
+      effort: 'high',
+    });
+    assert.deepEqual(resolveModelSelection({ model: null }), {
+      model: undefined,
+      effort: undefined,
+    });
+    assert.throws(() => resolveModelSelection({ effort: 'ultra' }), /Invalid --effort/);
+  });
+
+  it('normalizeOutputFormat validates text|json|stream-json', () => {
+    assert.equal(normalizeOutputFormat(undefined), undefined);
+    assert.equal(normalizeOutputFormat('json'), 'json');
+    assert.equal(normalizeOutputFormat('stream-json'), 'stream-json');
+    assert.throws(() => normalizeOutputFormat('xml'), /Invalid --output-format/);
+  });
+
+  it('normalizePrintTimeout accepts Go durations and bare seconds', () => {
+    assert.equal(normalizePrintTimeout(undefined), undefined);
+    assert.equal(normalizePrintTimeout('10m'), '10m');
+    assert.equal(normalizePrintTimeout('300s'), '300s');
+    assert.equal(normalizePrintTimeout('0s'), '0s');
+    assert.equal(normalizePrintTimeout('0'), '0');
+    assert.equal(normalizePrintTimeout('120'), '120s');
+    assert.throws(() => normalizePrintTimeout('forever'), /Invalid --print-timeout/);
   });
 });
 

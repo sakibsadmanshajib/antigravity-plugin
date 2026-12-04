@@ -64,9 +64,9 @@ fi
 section "agy plugin validate"
 if command -v agy >/dev/null 2>&1; then
   if agy plugin validate "$ROOT" >/tmp/agy-validate.$$ 2>&1; then
-    if grep -q '\[ok\]' /tmp/agy-validate.$$; then
+    if grep -Eq '\[ok\]|Validation passed' /tmp/agy-validate.$$; then
       ok "agy plugin validate reports ok"
-      grep -E 'processed|skipped' /tmp/agy-validate.$$ | sed 's/^/      /'
+      grep -E 'processed|skipped|Validation passed' /tmp/agy-validate.$$ | sed 's/^/      /'
     else
       no "agy plugin validate did not report [ok]"
       cat /tmp/agy-validate.$$

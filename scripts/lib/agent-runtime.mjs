@@ -8,9 +8,26 @@
  *    only) so we never accidentally write code that expects ACP semantics.
  */
 import { spawn } from 'node:child_process';
-import { promises as fs } from 'node:fs';
 import { existsSync } from 'node:fs';
-import { resolve as resolvePath, join } from 'node:path';
+import { join } from 'node:path';
+import {
+  AGY_EFFORTS,
+  AGY_MODELS,
+  AGY_OUTPUT_FORMATS,
+  DEFAULT_AGY_EFFORT,
+  DEFAULT_AGY_MODEL,
+  normalizeOutputFormat,
+  normalizePrintTimeout,
+  resolveModelSelection,
+} from './models.mjs';
+
+export {
+  AGY_EFFORTS,
+  AGY_MODELS,
+  AGY_OUTPUT_FORMATS,
+  DEFAULT_AGY_EFFORT,
+  DEFAULT_AGY_MODEL,
+};
 
 /** Default binary name. Override via env `AGY_BIN`. */
 export const DEFAULT_AGY_BIN = 'agy';
@@ -71,6 +88,43 @@ export async function probeAgy({ bin = resolveAgyBin(), timeoutMs = 5000 } = {})
 }
 
 /**
+ * Build the CLI argv array passed to `agy` in print / headless mode.
+ */
+export function buildAgyPrintArgs({
+  prompt,
+  mode = 'print',
+  conversationId,
+  model,
+  effort,
+  outputFormat,
+  printTimeout,
+  addDirs = [],
+  caller = 'runAgyPrint',
+} = {}) {
+  if (typeof prompt !== 'string' || !prompt.length) {
+    throw new TypeError(`${caller}: prompt must be a non-empty string`);
+  }
+  const args = [];
+  if (mode === 'continue') args.push('--continue');
+  if (mode === 'conversation') {
+    if (!conversationId) throw new TypeError(`${caller}: conversationId required for mode=conversation`);
+    args.push('--conversation', conversationId);
+  }
+  const resolved = resolveModelSelection({ model, effort });
+  if (resolved.model) args.push('--model', resolved.model);
+  if (resolved.effort) args.push('--effort', resolved.effort);
+  const resolvedFormat = normalizeOutputFormat(outputFormat);
+  if (resolvedFormat) args.push('--output-format', resolvedFormat);
+  const resolvedTimeout = normalizePrintTimeout(printTimeout);
+  if (resolvedTimeout) args.push('--print-timeout', resolvedTimeout);
+  for (const dir of addDirs) {
+    if (dir) args.push('--add-dir', dir);
+  }
+  args.push('--print', prompt);
+  return args;
+}
+
+/**
  * Run `agy --print <prompt>` (or a continuation variant) and capture stdout.
  *
  * `mode`:
@@ -85,6 +139,10 @@ export async function runAgyPrint({
   prompt,
   mode = 'print',
   conversationId,
+  model,
+  effort,
+  outputFormat,
+  printTimeout,
   cwd = process.cwd(),
   addDirs = [],
   timeoutMs = 0,
@@ -94,17 +152,17 @@ export async function runAgyPrint({
   onStderr,
   signal,
 } = {}) {
-  if (typeof prompt !== 'string' || !prompt.length) {
-    throw new TypeError('runAgyPrint: prompt must be a non-empty string');
-  }
-  const args = [];
-  if (mode === 'continue') args.push('--continue');
-  if (mode === 'conversation') {
-    if (!conversationId) throw new TypeError('runAgyPrint: conversationId required for mode=conversation');
-    args.push('--conversation', conversationId);
-  }
-  for (const dir of addDirs) args.push('--add-dir', dir);
-  args.push('--print', prompt);
+  const args = buildAgyPrintArgs({
+    prompt,
+    mode,
+    conversationId,
+    model,
+    effort,
+    outputFormat,
+    printTimeout,
+    addDirs,
+    caller: 'runAgyPrint',
+  });
 
   const child = spawn(bin, args, {
     cwd,
@@ -176,6 +234,10 @@ export function spawnAgyDetached({
   prompt,
   mode = 'print',
   conversationId,
+  model,
+  effort,
+  outputFormat,
+  printTimeout,
   cwd = process.cwd(),
   addDirs = [],
   bin = resolveAgyBin(),
@@ -183,14 +245,17 @@ export function spawnAgyDetached({
   stdout = 'pipe',
   stderr = 'pipe',
 } = {}) {
-  const args = [];
-  if (mode === 'continue') args.push('--continue');
-  if (mode === 'conversation') {
-    if (!conversationId) throw new TypeError('spawnAgyDetached: conversationId required for mode=conversation');
-    args.push('--conversation', conversationId);
-  }
-  for (const dir of addDirs) args.push('--add-dir', dir);
-  args.push('--print', prompt);
+  const args = buildAgyPrintArgs({
+    prompt,
+    mode,
+    conversationId,
+    model,
+    effort,
+    outputFormat,
+    printTimeout,
+    addDirs,
+    caller: 'spawnAgyDetached',
+  });
 
   return spawn(bin, args, {
     cwd,

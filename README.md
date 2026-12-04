@@ -19,7 +19,24 @@ preferred AI host so you can:
 
 - Get a code review of your uncommitted changes or a branch diff.
 - Delegate a fix, investigation, or refactor without leaving your current host.
-- Run multiple delegations in parallel with background job tracking.
+- Choose model (`--model`), reasoning effort (`--effort`), extra workspaces (`--add-dir`), timeouts (`--print-timeout`), and machine-parseable JSON (`--output-format json` / `--json`).
+- Run multiple headless `agy` delegations in parallel as background tasks, each with its own log file, and collect a short summary report.
+
+## Models & defaults (`agy models`)
+
+Plugin commands default to **`gemini-4-carbon-medium`**. Gemini 4 usage is subsidized
+more heavily than Claude models in `agy`, so prefer Gemini 4 families unless a task
+specifically needs Claude:
+
+| Family | Model IDs (`agy models`) | Notes |
+|--------|--------------------------|-------|
+| Gemini 4 Carbon | `gemini-4-carbon-{low,medium,high}` | **Default** (`gemini-4-carbon-medium`) — balanced daily driver |
+| Gemini 4 Neon | `gemini-4-neon-{low,medium,high,xhigh}` | Deep reasoning, hard debugging, adversarial review |
+| Gemini 4 Hydrogen | `gemini-4-hydrogen-{low,medium,high,xhigh}` | Fast, lightweight sweeps and parallel triage |
+| Orchestrator | `gemini-pro-orchestrator`, `gemini-pro-orchestrator-neon`, `gemini-pro-orchestrator-argon` | Multi-step orchestration |
+| Claude 5.5 | `claude-opus-5-5-{low,medium,high}`, `claude-sonnet-5-5-{low,medium,high}` | Higher quota burn / less subsidized in `agy` |
+
+Pass `--effort <low|medium|high|xhigh|max>` to override reasoning effort for the session.
 
 ## Where it runs
 
@@ -33,7 +50,7 @@ preferred AI host so you can:
 ## Requirements
 
 - Node.js ≥ 18.18.0
-- `agy` v1.0.1+ on `PATH` ([install from antigravity.google](https://antigravity.google/download))
+- `agy` v1.5+ on `PATH` ([install from antigravity.google](https://antigravity.google/download); check models with `agy models`)
 - A Google account for `agy` OAuth (run `agy --print 'hi'` once or `/antigravity:setup`)
 
 ## Quick start (Claude Code)
@@ -48,16 +65,70 @@ claude plugin install antigravity@sakibsadmanshajib
 # 3. one-time auth
 /antigravity:setup
 
-# 4. use
-/antigravity:review
-/antigravity:rescue investigate why the tests started failing
+# 4. delegate reviews & tasks
+/antigravity:review --model gemini-4-neon-high --base main
+/antigravity:rescue --effort high investigate why the tests started failing
+/antigravity:task --add-dir ../shared --print-timeout 10m --json "audit API error codes"
+```
+
+## Headless delegation from Claude Code
+
+When Claude Code delegates headless work to `agy` (via [`SKILL.md`](./SKILL.md) or `npx antigravity-plugin`):
+
+### Brief files & blanking leaked credentials
+
+Write multi-paragraph specs to a brief file (`agy -p "$(cat brief.md)"`), and blank any cloud/DB credentials from a parent shell or `.env` that the delegated task must not inherit:
+
+```bash
+AWS_ACCESS_KEY_ID= AWS_SECRET_ACCESS_KEY= AWS_SESSION_TOKEN= \
+  DATABASE_URL= \
+  agy --model gemini-4-carbon-medium \
+      --effort medium \
+      --add-dir ../shared \
+      --print-timeout 10m \
+      --output-format json \
+      -p "$(cat brief.md)"
+```
+
+ For unattended file edits in an isolated checkout or branch, `agy --help` also provides `--mode <accept-edits|auto|plan>`, `--dangerously-skip-permissions`, and `--sandbox`.
+
+### Parallel background fan-out with per-task logs
+
+Launch independent slices in the background with separate log files, wait for all workers to finish, and collect a short final report so the parent context stays compact:
+
+```bash
+mkdir -p /tmp/agy-logs
+for slice in auth billing notifications; do
+  AWS_ACCESS_KEY_ID= AWS_SECRET_ACCESS_KEY= \
+    agy --model gemini-4-carbon-medium \
+        --print-timeout 10m \
+        -p "$(cat "brief-${slice}.md") Reply with a <=10-line final report." \
+        > "/tmp/agy-logs/${slice}.log" 2>&1 &
+done
+wait
+
+for slice in auth billing notifications; do
+  printf "=== %s ===\n" "$slice"
+  tail -n 12 "/tmp/agy-logs/${slice}.log"
+done
+```
+
+Via the plugin CLI, each background `task` automatically records its own log file (`logFile` in `--json` output):
+
+```bash
+j1=$(npx antigravity-plugin task --json --print-timeout 10m "$(cat brief-a.md)" | node -pe 'JSON.parse(fs.readFileSync(0,"utf8")).jobId')
+j2=$(npx antigravity-plugin task --json --print-timeout 10m "$(cat brief-b.md)" | node -pe 'JSON.parse(fs.readFileSync(0,"utf8")).jobId')
+npx antigravity-plugin status --wait
+npx antigravity-plugin result "$j1"
+npx antigravity-plugin result "$j2"
 ```
 
 ## Documentation
 
+- [Skill & headless delegation guide](./SKILL.md) — models, flags, parallel fan-out, and env hygiene
 - [Installation](./docs/INSTALL.md) — per-host setup recipes
-- [Spike findings](./docs/SPIKE-findings.md) — why we dropped ACP
-- [Commands reference](./docs/COMMANDS.md) (coming soon)
+- [Smoke checklist](./docs/SMOKE.md) — host verification steps
+- [Spike findings](./docs/SPIKE-findings.md) — initial CLI architecture notes
 
 ## License
 

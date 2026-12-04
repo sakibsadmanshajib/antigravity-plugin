@@ -4,20 +4,21 @@
  */
 
 /**
- * @typedef {{ options: Record<string, string | boolean>, positionals: string[] }} ParsedArgs
+ * @typedef {{ options: Record<string, string | boolean | string[]>, positionals: string[] }} ParsedArgs
  */
 
 /**
  * Parse argv-style arguments into options and positionals.
  *
  * @param {string[]} argv
- * @param {{ valueOptions?: string[], booleanOptions?: string[] }} schema
+ * @param {{ valueOptions?: string[], booleanOptions?: string[], repeatableOptions?: string[] }} schema
  * @returns {ParsedArgs}
  */
 export function parseArgs(argv, schema = {}) {
+  const repeatableSet = new Set(schema.repeatableOptions ?? []);
   const valueSet = new Set(schema.valueOptions ?? []);
   const booleanSet = new Set(schema.booleanOptions ?? []);
-  /** @type {Record<string, string | boolean>} */
+  /** @type {Record<string, string | boolean | string[]>} */
   const options = {};
   /** @type {string[]} */
   const positionals = [];
@@ -34,7 +35,15 @@ export function parseArgs(argv, schema = {}) {
     if (arg.startsWith("--")) {
       const key = arg.slice(2);
 
-      if (valueSet.has(key)) {
+      if (repeatableSet.has(key)) {
+        i += 1;
+        const val = argv[i] ?? "";
+        if (Array.isArray(options[key])) {
+          options[key].push(val);
+        } else {
+          options[key] = [val];
+        }
+      } else if (valueSet.has(key)) {
         i += 1;
         options[key] = argv[i] ?? "";
       } else if (booleanSet.has(key)) {

@@ -305,28 +305,75 @@ describe('/antigravity:rescue argv parsing', () => {
     assert.match(cap.err.join(''), /no task text/);
   });
 
-  it('logs an ignored-model warning when --model is passed', async () => {
-    // Pass an unknown conversation id so we go via the background path quickly,
-    // but startBackgroundJob will spawn a worker — so we stop at the model
-    // warning by passing an empty prompt+conversation: hitting the early
-    // model warning then the "no task text" error path. We assert the
-    // warning + the eventual exit=1 from the empty-prompt check (because the
-    // model check happens before the empty-prompt check).
+  it('accepts --model and still rejects missing prompt without --conversation', async () => {
     const { run } = await import('../scripts/commands/rescue.mjs');
     const cap = captureStdio();
     let exit;
     try {
-      exit = await run(['--model', 'pro'], { cwd: tempDir });
+      exit = await run(['--model', 'gemini-4-neon-high'], { cwd: tempDir });
     } finally {
       cap.restore();
     }
     assert.equal(exit, 1);
     const errText = cap.err.join('');
-    // Either the model warning printed OR the empty-prompt error printed.
-    // We require the empty-prompt error to be present so the test is robust
-    // against argv-parser changes; the model warning is logged in the
-    // happy path through rescue.run prior to this exit.
+    assert.doesNotMatch(errText, /Ignoring/);
     assert.match(errText, /no task text/);
+  });
+
+  it('rejects invalid --effort with exit 1', async () => {
+    const { run } = await import('../scripts/commands/rescue.mjs');
+    const cap = captureStdio();
+    let exit;
+    try {
+      exit = await run(['--effort', 'bogus', 'check tests'], { cwd: tempDir });
+    } finally {
+      cap.restore();
+    }
+    assert.equal(exit, 1);
+    assert.match(cap.err.join(''), /Invalid --effort/);
+  });
+
+  it('forwards model, effort, add-dir, print-timeout, and output-format json in foreground', async () => {
+    const { spawnSync } = await import('node:child_process');
+    const stubBin = path.join(tempDir, 'fake-agy');
+    fs.writeFileSync(
+      stubBin,
+      `#!${process.execPath}\nprocess.stdout.write(JSON.stringify({ argv: process.argv.slice(2) }) + "\\n");\n`,
+      { mode: 0o755 },
+    );
+    const runner = `
+      import { run } from './scripts/commands/task.mjs';
+      const code = await run(${JSON.stringify([
+        '--foreground',
+        '--model', 'gemini-4-neon-high',
+        '--effort', 'high',
+        '--add-dir', '/ws/a',
+        '--add-dir', '/ws/b',
+        '--print-timeout', '5m',
+        '--output-format', 'json',
+        '--json',
+        'inspect auth flow',
+      ])}, { cwd: ${JSON.stringify(tempDir)} });
+      process.exit(code);
+    `;
+    const res = spawnSync(process.execPath, ['--input-type=module', '-e', runner], {
+      encoding: 'utf8',
+      env: { ...process.env, AGY_BIN: stubBin },
+    });
+
+    assert.equal(res.status, 0, res.stderr);
+    const payload = JSON.parse(res.stdout);
+    assert.equal(payload.model, 'gemini-4-neon-high');
+    assert.equal(payload.effort, 'high');
+    assert.deepEqual(payload.agyOutput.argv, [
+      '--model', 'gemini-4-neon-high',
+      '--effort', 'high',
+      '--output-format', 'json',
+      '--print-timeout', '5m',
+      '--add-dir', '/ws/a',
+      '--add-dir', '/ws/b',
+      '--print', 'inspect auth flow',
+    ]);
   });
 });
 

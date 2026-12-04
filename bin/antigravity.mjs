@@ -28,34 +28,46 @@ const COMMAND_HELP = {
     'antigravity-plugin review — review uncommitted changes or a branch diff.\n\n' +
     'Usage: antigravity-plugin review [flags]\n\n' +
     'Flags:\n' +
-    '  --base <ref>            base ref for a branch diff\n' +
+    '  --base <ref>                    base ref for a branch diff\n' +
     '  --scope <auto|working-tree|branch>\n' +
-    '  --background            fork a worker, return immediately\n' +
-    '  --wait                  block until the job finishes\n' +
-    '  --continue              resume the last review conversation\n' +
-    '  --conversation <id>     resume a specific conversation\n' +
-    '  --json                  emit JSON instead of markdown\n' +
-    '  --cwd <path>            override working directory',
+    '  --background                    fork a worker, return immediately\n' +
+    '  --wait                          block until the job finishes\n' +
+    '  --continue                      resume the last review conversation\n' +
+    '  --conversation <id>             resume a specific conversation\n' +
+    '  --model <id>                    agy model (default: gemini-4-carbon-medium)\n' +
+    '  --effort <low|medium|high|xhigh|max>\n' +
+    '  --add-dir <path>                extra workspace dir (repeatable)\n' +
+    '  --print-timeout <duration>      agy print timeout (e.g. 10m, 300s)\n' +
+    '  --output-format <text|json|stream-json>\n' +
+    '  --json                          emit JSON instead of markdown\n' +
+    '  --cwd <path>                    override working directory',
   rescue:
     'antigravity-plugin rescue — delegate a free-form task to agy.\n\n' +
     'Usage: antigravity-plugin rescue <prompt> [flags]\n\n' +
     'Flags:\n' +
     '  --background, --wait, --resume, --continue, --fresh\n' +
-    '  --conversation <id>     resume a specific conversation\n' +
-    '  --add-dir <path>        extra workspace dir (repeatable)\n' +
-    '  --model <id>            forward-compat, currently ignored\n' +
-    '  --json                  emit JSON instead of markdown\n' +
-    '  --cwd <path>            override working directory',
+    '  --conversation <id>             resume a specific conversation\n' +
+    '  --model <id>                    agy model (default: gemini-4-carbon-medium)\n' +
+    '  --effort <low|medium|high|xhigh|max>\n' +
+    '  --add-dir <path>                extra workspace dir (repeatable)\n' +
+    '  --print-timeout <duration>      agy print timeout (e.g. 10m, 300s)\n' +
+    '  --output-format <text|json|stream-json>\n' +
+    '  --json                          emit JSON instead of markdown\n' +
+    '  --cwd <path>                    override working directory',
   task:
     'antigravity-plugin task — free-form prompt with state tracking.\n\n' +
     'Usage: antigravity-plugin task <prompt> [flags]\n' +
     'Defaults to BACKGROUND. Use --foreground to inline, --wait to block.\n\n' +
     'Flags:\n' +
     '  --wait, --foreground, --continue\n' +
-    '  --conversation <id>     resume a specific conversation\n' +
-    '  --add-dir <path>        extra workspace dir (repeatable)\n' +
-    '  --json                  emit JSON\n' +
-    '  --cwd <path>            override working directory',
+    '  --conversation <id>             resume a specific conversation\n' +
+    '  --model <id>                    agy model (default: gemini-4-carbon-medium)\n' +
+    '  --effort <low|medium|high|xhigh|max>\n' +
+    '  --add-dir <path>                extra workspace dir (repeatable)\n' +
+    '  --print-timeout <duration>      agy print timeout (e.g. 10m, 300s)\n' +
+    '  --output-format <text|json|stream-json>\n' +
+    '  --json                          emit JSON\n' +
+    '  --cwd <path>                    override working directory',
   status:
     'antigravity-plugin status — list active/recent jobs or inspect one.\n\n' +
     'Usage: antigravity-plugin status [<job-id>] [flags]\n\n' +
@@ -219,7 +231,7 @@ function printHelp(stream = process.stdout) {
     '  result     Fetch the result of a finished job',
     '  cancel     Cancel a running job',
     '',
-    'Common flags: --background, --wait, --continue, --conversation <id>, --json',
+    'Common flags: --background, --wait, --model <id>, --effort <level>, --add-dir <path>, --print-timeout <dur>, --output-format <fmt>, --json',
     'Env: AGY_BIN, ANTIGRAVITY_SCRIPT_ROOT (testing only)',
     '',
     `Install agy: ${INSTALL_URL}`,

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Model catalog (`scripts/lib/models.mjs`) synced with `agy models` (`gemini-4-neon-{low,medium,high,xhigh}`, `gemini-4-carbon-{low,medium,high}`, `gemini-4-hydrogen-{low,medium,high,xhigh}`, `gemini-pro-orchestrator{,-neon,-argon}`, `claude-opus-5-5-{low,medium,high}`, `claude-sonnet-5-5-{low,medium,high}`), defaulting to subsidized `gemini-4-carbon-medium`.
+- `--model`, `--effort`, `--print-timeout`, `--output-format`, and repeatable `--add-dir` support across `task`, `rescue`, `review`, `agent-runtime`, and background workers.
+- Headless delegation recipes in `SKILL.md` and `README.md`: prompt brief files (`agy -p "$(cat brief.md)"`), blanking inherited credential env vars, and parallel background fan-out with per-instance log files and short report collection.
+
 ## [0.1.0] — 2026-05-22
 
 Initial release. Replaces and supersedes
