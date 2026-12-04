@@ -1,6 +1,6 @@
 ---
 description: Review uncommitted changes (or a branch diff) with Google Antigravity (agy)
-argument-hint: '[--base <ref>] [--scope <auto|working-tree|branch>] [--background] [--wait] [--continue] [--conversation <id>] [--json]'
+argument-hint: '[--base <ref>] [--scope <auto|working-tree|branch>] [--background] [--wait] [--continue] [--conversation <id>] [--model <id>] [--effort <low|medium|high|xhigh|max>] [--add-dir <path>] [--print-timeout <duration>] [--output-format <text|json|stream-json>] [--json]'
 disable-model-invocation: true
 allowed-tools: Bash(node:*)
 ---
@@ -16,6 +16,11 @@ Flags:
 - `--wait` combined with `--background`, block until completion.
 - `--continue` resume the most recent review conversation.
 - `--conversation <id>` resume a specific conversation by id.
+- `--model <id>` choose an `agy models` ID (default: `gemini-4-neon-medium`).
+- `--effort <low|medium|high|xhigh|max>` set reasoning effort for the session.
+- `--add-dir <path>` extra workspace directory (repeatable).
+- `--print-timeout <duration>` time limit for print mode (e.g. `10m`, `300s`).
+- `--output-format <text|json|stream-json>` pass `--output-format` to `agy`.
 - `--json` emit structured JSON instead of the rendered markdown review.
 
 Auth note:

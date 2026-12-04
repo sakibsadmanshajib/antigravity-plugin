@@ -181,24 +181,38 @@ describe('runAgyPrint', () => {
     assert.match(out.stderr, /spawn error/);
   });
 
-  it('appends --continue / --conversation / --add-dir flags', async () => {
+  it('appends --continue / --conversation / --model / --effort / --output-format / --print-timeout / --add-dir flags', async () => {
     // The stub prints its argv to stdout so we can inspect it.
     const bin = writeStub('agy-args', 'for a in "$@"; do echo arg=$a; done; sleep 0.05');
 
     const cont = await runAgyPrint({ prompt: 'p1', mode: 'continue', bin });
     assert.match(cont.stdout, /arg=--continue/);
+    assert.match(cont.stdout, /arg=--model/);
+    assert.match(cont.stdout, /arg=gemini-4-neon-medium/);
 
     const conv = await runAgyPrint({
       prompt: 'p2',
       mode: 'conversation',
       conversationId: 'thr_42',
-      addDirs: ['/extra'],
+      model: 'gemini-4-neon-high',
+      effort: 'high',
+      outputFormat: 'json',
+      printTimeout: '10m',
+      addDirs: ['/extra', '/second'],
       bin,
     });
     assert.match(conv.stdout, /arg=--conversation/);
     assert.match(conv.stdout, /arg=thr_42/);
-    assert.match(conv.stdout, /arg=--add-dir/);
+    assert.match(conv.stdout, /arg=--model/);
+    assert.match(conv.stdout, /arg=gemini-4-neon-high/);
+    assert.match(conv.stdout, /arg=--effort/);
+    assert.match(conv.stdout, /arg=high/);
+    assert.match(conv.stdout, /arg=--output-format/);
+    assert.match(conv.stdout, /arg=json/);
+    assert.match(conv.stdout, /arg=--print-timeout/);
+    assert.match(conv.stdout, /arg=10m/);
     assert.match(conv.stdout, /arg=\/extra/);
+    assert.match(conv.stdout, /arg=\/second/);
   });
 });
 
