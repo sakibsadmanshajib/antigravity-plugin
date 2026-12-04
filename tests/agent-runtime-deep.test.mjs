@@ -188,7 +188,7 @@ describe('runAgyPrint', () => {
     const cont = await runAgyPrint({ prompt: 'p1', mode: 'continue', bin });
     assert.match(cont.stdout, /arg=--continue/);
     assert.match(cont.stdout, /arg=--model/);
-    assert.match(cont.stdout, /arg=gemini-4-carbon-medium/);
+    assert.match(cont.stdout, /arg=gemini-4-neon-medium/);
 
     const conv = await runAgyPrint({
       prompt: 'p2',

@@ -95,7 +95,7 @@ describe('args.parseArgs', () => {
 
 describe('models — catalog + option validators', () => {
   it('defaults to subsidized Gemini 4 medium and includes all agy models', () => {
-    assert.equal(DEFAULT_AGY_MODEL, 'gemini-4-carbon-medium');
+    assert.equal(DEFAULT_AGY_MODEL, 'gemini-4-neon-medium');
     assert.equal(DEFAULT_AGY_EFFORT, 'medium');
     assert.equal(AGY_MODELS.length, 20);
     for (const id of [
@@ -126,13 +126,13 @@ describe('models — catalog + option validators', () => {
     assert.deepEqual(AGY_OUTPUT_FORMATS, ['text', 'json', 'stream-json']);
   });
 
-  it('resolveModelSelection defaults to gemini-4-carbon-medium and adapts to effort', () => {
+  it('resolveModelSelection defaults to gemini-4-neon-medium and adapts to effort', () => {
     assert.deepEqual(resolveModelSelection(), {
-      model: 'gemini-4-carbon-medium',
+      model: 'gemini-4-neon-medium',
       effort: undefined,
     });
     assert.deepEqual(resolveModelSelection({ effort: 'high' }), {
-      model: 'gemini-4-carbon-high',
+      model: 'gemini-4-neon-high',
       effort: 'high',
     });
     assert.deepEqual(resolveModelSelection({ effort: 'xhigh' }), {

@@ -27,11 +27,11 @@ commands:
   - name: setup
     description: "One-time agy OAuth wizard. Idempotent — re-run anytime to refresh credentials."
   - name: review
-    description: "Hand the current git diff (or `--base <ref>`) to agy for a structured code review (defaults to gemini-4-carbon-medium). Supports --model, --effort, --add-dir, --print-timeout, --output-format, and --json."
+    description: "Hand the current git diff (or `--base <ref>`) to agy for a structured code review (defaults to gemini-4-neon-medium). Supports --model, --effort, --add-dir, --print-timeout, --output-format, and --json."
   - name: rescue
     description: "Delegate an investigation or fix request to agy — e.g. 'why are the tests failing on main'. Supports --model, --effort, --add-dir, --print-timeout, --output-format, and --json."
   - name: task
-    description: "Generic long-running task delegation (background by default on gemini-4-carbon-medium). Supports --model, --effort, --add-dir, --print-timeout, --output-format, --json, --continue, and --conversation <id>."
+    description: "Generic long-running task delegation (background by default on gemini-4-neon-medium). Supports --model, --effort, --add-dir, --print-timeout, --output-format, --json, --continue, and --conversation <id>."
   - name: status
     description: "Show a Markdown table of current and recent agy jobs, with health, last progress, and any pending OAuth URL."
   - name: result

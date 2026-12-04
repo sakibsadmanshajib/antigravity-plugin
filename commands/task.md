@@ -10,12 +10,12 @@ Run:
 !`node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/task.mjs" $ARGUMENTS`
 
 Flags:
-- Default execution is `--background` on model `gemini-4-carbon-medium` (Gemini 4 usage is subsidized more than Claude models in `agy`). A job id and log file path are tracked immediately.
+- Default execution is `--background` on model `gemini-4-neon-medium` (Gemini 4 usage is subsidized more than Claude models in `agy`). A job id and log file path are tracked immediately.
 - `--wait` block until the worker finishes and print its final output.
 - `--foreground` run inline instead of forking a worker.
 - `--continue` resume the most recent agy conversation.
 - `--conversation <id>` resume a specific conversation.
-- `--model <id>` choose an `agy models` ID (e.g. `gemini-4-carbon-medium`, `gemini-4-neon-high`, `gemini-4-hydrogen-medium`).
+- `--model <id>` choose an `agy models` ID (e.g. `gemini-4-neon-medium`, `gemini-4-hydrogen-medium`, `gemini-4-carbon-high`).
 - `--effort <low|medium|high|xhigh|max>` set reasoning effort for the session.
 - `--add-dir <path>` extra workspace directory (repeatable).
 - `--print-timeout <duration>` time limit for print mode (Go duration, e.g. `10m`, `300s`; `0s` waits indefinitely).

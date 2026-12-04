@@ -4,21 +4,21 @@
  * Synced against `agy models` and `agy --help` (2026-12-04).
  *
  * Gemini 4 usage is subsidized more heavily than Claude models in `agy`, so
- * plugin delegations default to `gemini-4-carbon-medium` unless the caller
+ * plugin delegations default to `gemini-4-neon-medium` unless the caller
  * explicitly requests another model or effort tier.
  */
 
-export const DEFAULT_AGY_MODEL = "gemini-4-carbon-medium";
+export const DEFAULT_AGY_MODEL = "gemini-4-neon-medium";
 export const DEFAULT_AGY_EFFORT = "medium";
 
 /** Model IDs returned by `agy models` as of 2026-12-04. */
 export const AGY_MODELS = Object.freeze([
-  // Gemini 4 Neon (flagship reasoning; supports xhigh)
+  // Gemini 4 Neon (Opus-level; plugin default at medium; supports xhigh)
   "gemini-4-neon-low",
   "gemini-4-neon-medium",
   "gemini-4-neon-high",
   "gemini-4-neon-xhigh",
-  // Gemini 4 Carbon (balanced daily driver; plugin default at medium)
+  // Gemini 4 Carbon (top tier; only for a named hard problem)
   "gemini-4-carbon-low",
   "gemini-4-carbon-medium",
   "gemini-4-carbon-high",
@@ -63,7 +63,7 @@ export const AGY_OUTPUT_FORMATS = Object.freeze([
  *   models work immediately without a plugin update.
  * - Passing `model: null` or `model: ""` explicitly omits `--model`.
  * - Omitting `model` (`undefined`) defaults to a subsidized Gemini 4 model
- *   (`gemini-4-carbon-medium`, or the matching Carbon/Neon tier when `effort`
+ *   (`gemini-4-neon-medium`, or the matching Neon tier when `effort`
  *   is set).
  *
  * @param {{ model?: string | null, effort?: string | null }} [input]
@@ -91,7 +91,7 @@ export function resolveModelSelection({ model, effort } = {}) {
   // Default to a subsidized Gemini 4 model matching the requested effort tier.
   let defaultModel = DEFAULT_AGY_MODEL;
   if (normalizedEffort === "low" || normalizedEffort === "high") {
-    defaultModel = `gemini-4-carbon-${normalizedEffort}`;
+    defaultModel = `gemini-4-neon-${normalizedEffort}`;
   } else if (normalizedEffort === "xhigh" || normalizedEffort === "max") {
     defaultModel = "gemini-4-neon-xhigh";
   }

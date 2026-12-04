@@ -9,7 +9,7 @@
  *   --fresh                         start a new conversation (default if --resume not given)
  *   --continue                      alias of --resume (parity with agy)
  *   --conversation <id>             resume a specific conversation
- *   --model <id>                    agy model (default: gemini-4-carbon-medium)
+ *   --model <id>                    agy model (default: gemini-4-neon-medium)
  *   --effort <low|medium|high|xhigh|max>
  *   --add-dir <path>                additional workspace dir (repeatable)
  *   --print-timeout <duration>      agy print timeout (e.g. 10m, 300s)

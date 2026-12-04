@@ -24,17 +24,31 @@ preferred AI host so you can:
 
 ## Models & defaults (`agy models`)
 
-Plugin commands default to **`gemini-4-carbon-medium`**. Gemini 4 usage is subsidized
+Plugin commands default to **`gemini-4-neon-medium`**. Gemini 4 usage is subsidized
 more heavily than Claude models in `agy`, so prefer Gemini 4 families unless a task
 specifically needs Claude:
 
 | Family | Model IDs (`agy models`) | Notes |
 |--------|--------------------------|-------|
-| Gemini 4 Carbon | `gemini-4-carbon-{low,medium,high}` | **Default** (`gemini-4-carbon-medium`) — balanced daily driver |
-| Gemini 4 Neon | `gemini-4-neon-{low,medium,high,xhigh}` | Deep reasoning, hard debugging, adversarial review |
-| Gemini 4 Hydrogen | `gemini-4-hydrogen-{low,medium,high,xhigh}` | Fast, lightweight sweeps and parallel triage |
+| Gemini 4 Neon | `gemini-4-neon-{low,medium,high,xhigh}` | **Default** (`gemini-4-neon-medium`) — multi-file coding, debugging, reviews |
+| Gemini 4 Hydrogen | `gemini-4-hydrogen-{low,medium,high,xhigh}` | Mechanical edits, docs syncs, clear one-file changes, read-only investigation |
+| Gemini 4 Carbon | `gemini-4-carbon-{low,medium,high}` | Top tier — only for a named hard problem |
 | Orchestrator | `gemini-pro-orchestrator`, `gemini-pro-orchestrator-neon`, `gemini-pro-orchestrator-argon` | Multi-step orchestration |
 | Claude 5.5 | `claude-opus-5-5-{low,medium,high}`, `claude-sonnet-5-5-{low,medium,high}` | Higher quota burn / less subsidized in `agy` |
+
+### Tier map & model guidance
+
+Same row = comparable capability tier:
+
+| Tier | Gemini 4 (`agy`) | Claude | GPT |
+|------|------------------|--------|-----|
+| top | `gemini-4-carbon` | Fable | `gpt-6-astra` |
+| Opus level | `gemini-4-neon` | Opus | `gpt-6.2-sol` |
+| Sonnet level | `gemini-4-hydrogen` | Sonnet | Terra |
+
+- Mechanical edits, docs syncs, clear one-file changes, read-only investigation -> `gemini-4-hydrogen`
+- Multi-file coding, debugging, reviews -> `gemini-4-neon` (default: `gemini-4-neon-medium`)
+- `gemini-4-carbon` only for a named hard problem
 
 Pass `--effort <low|medium|high|xhigh|max>` to override reasoning effort for the session.
 
@@ -82,7 +96,7 @@ Write multi-paragraph specs to a brief file (`agy -p "$(cat brief.md)"`), and bl
 ```bash
 AWS_ACCESS_KEY_ID= AWS_SECRET_ACCESS_KEY= AWS_SESSION_TOKEN= \
   DATABASE_URL= \
-  agy --model gemini-4-carbon-medium \
+  agy --model gemini-4-neon-medium \
       --effort medium \
       --add-dir ../shared \
       --print-timeout 10m \
@@ -100,7 +114,7 @@ Launch independent slices in the background with separate log files, wait for al
 mkdir -p /tmp/agy-logs
 for slice in auth billing notifications; do
   AWS_ACCESS_KEY_ID= AWS_SECRET_ACCESS_KEY= \
-    agy --model gemini-4-carbon-medium \
+    agy --model gemini-4-neon-medium \
         --print-timeout 10m \
         -p "$(cat "brief-${slice}.md") Reply with a <=10-line final report." \
         > "/tmp/agy-logs/${slice}.log" 2>&1 &

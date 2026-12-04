@@ -34,7 +34,7 @@ const COMMAND_HELP = {
     '  --wait                          block until the job finishes\n' +
     '  --continue                      resume the last review conversation\n' +
     '  --conversation <id>             resume a specific conversation\n' +
-    '  --model <id>                    agy model (default: gemini-4-carbon-medium)\n' +
+    '  --model <id>                    agy model (default: gemini-4-neon-medium)\n' +
     '  --effort <low|medium|high|xhigh|max>\n' +
     '  --add-dir <path>                extra workspace dir (repeatable)\n' +
     '  --print-timeout <duration>      agy print timeout (e.g. 10m, 300s)\n' +
@@ -47,7 +47,7 @@ const COMMAND_HELP = {
     'Flags:\n' +
     '  --background, --wait, --resume, --continue, --fresh\n' +
     '  --conversation <id>             resume a specific conversation\n' +
-    '  --model <id>                    agy model (default: gemini-4-carbon-medium)\n' +
+    '  --model <id>                    agy model (default: gemini-4-neon-medium)\n' +
     '  --effort <low|medium|high|xhigh|max>\n' +
     '  --add-dir <path>                extra workspace dir (repeatable)\n' +
     '  --print-timeout <duration>      agy print timeout (e.g. 10m, 300s)\n' +
@@ -61,7 +61,7 @@ const COMMAND_HELP = {
     'Flags:\n' +
     '  --wait, --foreground, --continue\n' +
     '  --conversation <id>             resume a specific conversation\n' +
-    '  --model <id>                    agy model (default: gemini-4-carbon-medium)\n' +
+    '  --model <id>                    agy model (default: gemini-4-neon-medium)\n' +
     '  --effort <low|medium|high|xhigh|max>\n' +
     '  --add-dir <path>                extra workspace dir (repeatable)\n' +
     '  --print-timeout <duration>      agy print timeout (e.g. 10m, 300s)\n' +

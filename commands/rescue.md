@@ -26,7 +26,7 @@ Invocation:
 
 - Use exactly one `Bash` call to invoke `node "${CLAUDE_PLUGIN_ROOT}/scripts/commands/rescue.mjs" ...` and return that command's stdout as-is.
 - Strip `--background` and `--wait` from the task text — they are Claude Code execution flags.
-- Forward any `--model <id>`, `--effort <low|medium|high|xhigh|max>`, `--add-dir <path>` (repeatable), `--print-timeout <duration>`, `--output-format <text|json|stream-json>`, `--continue`, `--resume`, `--fresh`, `--conversation <id>`, and `--json` flags intact. When `--model` is omitted, `rescue.mjs` defaults to `gemini-4-carbon-medium` (Gemini 4 usage is subsidized more than Claude models in `agy`).
+- Forward any `--model <id>`, `--effort <low|medium|high|xhigh|max>`, `--add-dir <path>` (repeatable), `--print-timeout <duration>`, `--output-format <text|json|stream-json>`, `--continue`, `--resume`, `--fresh`, `--conversation <id>`, and `--json` flags intact. When `--model` is omitted, `rescue.mjs` defaults to `gemini-4-neon-medium` (Gemini 4 usage is subsidized more than Claude models in `agy`).
 - Everything remaining after stripping flags is the task text — pass it through as the trailing positional.
 
 Auth note:
